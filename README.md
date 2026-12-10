@@ -50,8 +50,20 @@ Column dictionary: [`docs/data_dictionary.md`](docs/data_dictionary.md). Data ac
 3. Final split of work between data/extraction and modelling/analysis.
 
 ## Deliverables (course requirements)
+- Technical Report (6–8 pages) — Explain your research question, data sources, methods, results, evaluation, and limitations. It should also contain the link to the public GitHub repository.
+Filename: team#_technical_report.pdf
 
-Technical report (6-8 pages) · AI-use and error-analysis document · public GitHub repository (this repo) · final presentation (17 Dec, 6 min + 3 min Q&A) · optional interactive website. Upload deadline: 16 Dec 2026, 16:00.
+- AI-Use and Error-Analysis Document — Describe how you used AI tools, how you verified their outputs, and any errors or limitations identified.
+Filename: team#_AI_use_error_analysis.pdf
+
+- Presentation Slides — Submit the slides used for your final project presentation, summarising your research question, methodology, key findings, results, and conclusions.
+Filename: team#_presentation_slides.pdf
+
+*The number of your team: 3*
+
+Important: All submitted files must be in PDF format and follow the specified naming convention. Ensure that all links are accessible and working before submission.
+
+- final presentation (17 Dec, 6 min + 3 min Q&A) · optional interactive website. Upload deadline: 16 Dec 2026, 16:00.
 
 ## Initial exploration (superseded)
 
