@@ -1,0 +1,9 @@
+# Raw / processed data are stored outside the repo (see data/README.md)
+data/*
+!data/README.md
+*.csv
+*.csv.gz
+*.zip
+.ipynb_checkpoints/
+__pycache__/
+.env
