@@ -1,74 +1,62 @@
 # TrapBuster
 
-**Explainable Fake Review Risk Analysis & Research Platform**
+**Beyond Helpfulness Votes: Thematic Content & Trust in Amazon Reviews**
 
-Academic project for **Web & Data Science — Politecnico di Milano (2026/27)**.  
-**Final presentation:** 17 December 2026 · **Team:** 2 students
+Final project for **Web & Data Science - Politecnico di Milano (2026/27)**.
+**Team 3:** Carlotta Amelie Streiber, Judith Isabel Perez Conde · **Final presentation:** 17 December 2026
 
-## Overview
+## Idea
 
-TrapBuster explores whether combining **review text** with **reviewer behavior** and **reviewer–product/business relationships** can improve the identification of potentially suspicious online reviews.
+Instead of heavy black-box graph models, we score **what each review talks about** and combine it with Amazon's contextual metadata, to analyse (i) review helpfulness and (ii) fake-review patterns. The approach builds on Erlebach et al. (2025), *Beyond helpfulness votes: Examining the helpfulness of content in online customer review text*, Decision Support Systems 200, 114502.
 
-The proposed web application has two parts:
+1. **8-number content profile (LLM, structured JSON output):** each review is split into clauses; we count positive and negative mentions in four themes - *Product*, *Customer*, *Purchase*, *Seller*.
+2. **Contextual metadata:** star rating, `verified_purchase`, `helpful_vote`, images, timing, reviewer activity.
+3. **Interpretable analysis:** statistical comparisons, LightGBM and SHAP.
 
-- **Review Analyzer:** paste review text to obtain a **0–100 suspicion score**, grounded explanations, and clear notices about unavailable metadata.
-- **Research Dashboard:** explore datasets, compare text-only, behavior-only and late-fusion models, inspect evaluation metrics, and analyze errors.
+## Research questions
 
-**Important:** A suspicion score is **not proof that a review is fake**. The research datasets may contain proxy labels rather than independently verified fraud; model outputs must be interpreted within those limitations.
+- **Q1 - Content vs. context in helpfulness.** On Amazon Reviews 2023, do Product and Customer-fit clauses or contextual factors (timing, verified purchase, photos) better explain `helpful_vote`?
+- **Q2 - Fake vs. real signatures.** Do fake reviews (including AI-generated ones) show generic Product-positive praise, little personal Customer detail and weak contextual trust signals?
+- **Q3 - 2022 vs. 2023 shift.** Did "helpful-sounding" themes increase after the ChatGPT launch (30 Nov 2022), even when contextual trust signals look suspicious? *(Descriptive comparison; not a causal design.)*
 
-## Research focus
+## Status
 
-> Do behavioral and relational signals improve detection beyond text-only methods when evaluation controls for reviewer overlap and acknowledges imperfect labels?
+| Step | State |
+|---|---|
+| Amazon Reviews 2023 sample cleaned and profiled (`notebooks/01_amazon_reviews_eda.ipynb`) | Done |
+| Labeled Fake/Real sample (~4,000 reviews) | **Open - source not fixed** |
+| LLM clause extraction (8 theme columns) | Not started |
+| Modelling (LightGBM + SHAP), error analysis | Not started |
+| Report, AI-use document, slides | In progress |
 
-Planned model comparison:
-1. **Text-only baseline** — initially TF-IDF + Logistic Regression.
-2. **Behavior-only model** — tabular reviewer/item history features, e.g. LightGBM.
-3. **Late fusion** — combine specialist outputs/features using a leakage-safe meta-classifier.
+### Working sample (verified from the processed file)
+- 694,253 reviews · 631,986 reviewers · 112,565 products (`parent_asin`)
+- Review timestamps from 2000-11 to **2023-09-09** (2023 is incomplete)
+- 90.5% verified purchases · only 6.81% of reviewers have more than one review in the sample (so reviewer-history features are weak here)
 
-Graph neural networks, transformer fine-tuning, LLM-based comparison, and third-party URL integration are possible **extensions**, not established project features.
+Column dictionary: [`docs/data_dictionary.md`](docs/data_dictionary.md). Data access and reproduction: [`data/README.md`](data/README.md).
 
-## Current status
+## Methodological safeguards
 
-**Requirements defined; architecture and implementation are being planned.** This repository is at its documentation stage. No runnable application, trained model, benchmark scores, or deployment are claimed by this README.
+- **User-grouped train/test splits** (no reviewer in both sets).
+- **No temporal leakage:** `user_review_count` and the product counts in the processed table use the whole sample; recompute them from earlier reviews before modelling.
+- **Labels are proxies.** A verified-purchase flag, an unverified review or an AI-generated text is not proof of fraud; AI authorship is not the same as fake. Label provenance will be documented per dataset.
+- Report PR-AUC / F1 with bootstrap confidence intervals; inspect 40-50 error cases manually; manually validate 50 LLM extractions.
 
-The formal proposal and SRS are maintained in the `docs` branch:
+## Open decisions
 
-- [Formal project proposal](https://github.com/Judithpc23/TrapBuster/blob/docs/docs/proposal.md)
-- [Software requirements specification (SRS v1.0)](https://github.com/Judithpc23/TrapBuster/blob/docs/docs/requirements.md)
+1. **Source of the labeled Fake/Real set** (must expose the metadata needed by Q2, e.g. `verified_purchase`, timing).
+2. **Extraction LLM** (API such as Gemini Flash vs. open-weights such as Qwen).
+3. Final split of work between data/extraction and modelling/analysis.
 
-## Planned evaluation
+## Deliverables (course requirements)
 
-- Reviewer-disjoint training/test splits and controls against future-data leakage.
-- Precision, recall, F1, **PR-AUC**, confusion matrices and precision–recall curves.
-- Documented dataset and label provenance; reproducible experiments and error analysis.
-- Comparison using aligned partitions; no unsupported cross-dataset score claims.
+Technical report (6-8 pages) · AI-use and error-analysis document · public GitHub repository (this repo) · final presentation (17 Dec, 6 min + 3 min Q&A) · optional interactive website. Upload deadline: 16 Dec 2026, 16:00.
 
-## Deliverables
+## Initial exploration (superseded)
 
-Web prototype · public GitHub repository · technical report · error/AI-use documentation · final presentation and live demonstration.
-
-**Progress reviews:** Wednesdays at 10:00 and Thursdays at 12:00 (Milan local time).
-
-## Scope limitations
-
-The MVP will not depend on scraping arbitrary Amazon or Google Maps URLs or obtaining complete reviewer histories from those services. Pasted review text will support text-only assessment; behavioral and hybrid assessment requires available, permitted historical data.
-
-## Dataset sources and storage
-
-The following five datasets have been downloaded for initial inspection and exploratory data analysis (EDA). Inclusion in the final experiments is subject to schema, label-provenance, metadata-availability, and licensing checks.
-
-**Google Drive (dataset storage):** [TrapBuster datasets folder](https://drive.google.com/drive/folders/1oEAx7Iw3aLtEmP27YmrEcFj58apokJDy?usp=sharing)
-
-| Local dataset name | Original source | Additional reference |
-| --- | --- | --- |
-| `op_spam_v1.4` | [Fake-review-detection (GitHub)](https://github.com/fredybotas/Fake-review-detection) | [Research paper — ACL Anthology](https://aclanthology.org/P11-1032) |
-| `yelp_dataset` | [Yelp Open Dataset](https://business.yelp.com/data/resources/open-dataset/) | — |
-| `fake-reviews-dataset.csv` | [Fake Reviews Dataset (Kaggle)](https://www.kaggle.com/datasets/mexwell/fake-reviews-dataset) | — |
-| `gmr-pl-fake-reviews-dataset` | [GMR-PL Fake Reviews Dataset (Kaggle)](https://www.kaggle.com/datasets/pawegryka/gmr-pl-fake-reviews-dataset) | — |
-| `modern-fake-reviews` | [Modern Fake Reviews (Hugging Face)](https://huggingface.co/datasets/Flowerly/modern-fake-reviews) | — |
-
-The raw files are stored externally in Google Drive rather than committed to this repository. Access to the Drive folder depends on its sharing settings. Dataset labels and behavioral metadata are **not assumed to be equivalent or available across sources**; these properties will be audited before model training.
+The first plan (a web "Review Analyzer" and text vs. behaviour fusion models) and the five datasets downloaded for initial inspection (`op_spam_v1.4`, `yelp_dataset`, `fake-reviews-dataset.csv`, `gmr-pl-fake-reviews-dataset`, `modern-fake-reviews`) are kept for reference; the original proposal and SRS remain in the [`docs` branch](https://github.com/Judithpc23/TrapBuster/tree/docs). Raw files: [TrapBuster datasets folder (Google Drive)](https://drive.google.com/drive/folders/1oEAx7Iw3aLtEmP27YmrEcFj58apokJDy?usp=sharing).
 
 ## License and datasets
 
-A code license and dataset redistribution policy have **not yet been chosen**. Do not upload restricted, private or copyrighted datasets without confirming applicable permissions.
+A code license and a dataset redistribution policy have **not yet been chosen**. Do not upload restricted or copyrighted data. Amazon Reviews 2023: Hou et al. (2024), arXiv:2403.03952.
