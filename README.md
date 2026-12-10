@@ -3,10 +3,6 @@
 **Beyond Helpfulness Votes: Thematic Content & Trust in Amazon Reviews**
 
 Final project for **Web & Data Science - Politecnico di Milano (2026/27)**.
-<!-- COUNTDOWN:START -->
-**Time left until submission: 6d 14h** (deadline 16 Dec 2026, 16:00 Milan time; last update 2026-12-10 00:40 UTC)
-<!-- COUNTDOWN:END -->
-
 **Team 3:** Carlotta Amelie Streiber, Judith Isabel Perez Conde · **Final presentation:** 17 December 2026
 
 ## Idea
