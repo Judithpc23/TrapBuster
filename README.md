@@ -24,30 +24,36 @@ Instead of heavy black-box graph models, we score **what each review talks about
 | Step | State |
 |---|---|
 | Amazon Reviews 2023 sample cleaned and profiled (`notebooks/01_amazon_reviews_eda.ipynb`) | Done |
-| Labeled Fake/Real sample (~4,000 reviews) | **Open - source not fixed** |
-| LLM clause extraction (8 theme columns) | Not started |
-| Modelling (LightGBM + SHAP), error analysis | Not started |
+| Labelled fake set: `modern-fake-reviews`, `CG` half (16,172 reviews) | Done |
+| LLM clause extraction (Qwen2.5-3B-Instruct): 35,000 Amazon reviews and 16,172 fake reviews | Done |
+| Analysis notebooks for Q1, Q2 and Q3 | Ready |
 | Report, AI-use document, slides | In progress |
 
-### Working sample (verified from the processed file)
-- 694,253 reviews · 631,986 reviewers · 112,565 products (`parent_asin`)
-- Review timestamps from 2000-11 to **2023-09-09** (2023 is incomplete)
-- 90.5% verified purchases · only 6.81% of reviewers have more than one review in the sample (so reviewer-history features are weak here)
+### Notebooks
 
-Column dictionary: [`docs/data_dictionary.md`](docs/data_dictionary.md). Data access and reproduction: [`data/README.md`](data/README.md).
+| Notebook | What it does |
+|---|---|
+| `01_amazon_reviews_eda` | Cleaning, features and descriptive analysis of the Amazon sample |
+| `02a_llm_content_extraction_amazon_reviews` | 8-number content profile for the 35,000-review sample (3 parts) |
+| `02b_llm_content_extraction_fake_reviews` | Same profile for the 16,172 fake reviews |
+| `AnalysisQ1` | Content vs. context: OLS with controls, LightGBM + SHAP |
+| `AnalysisQ2` | Fake vs. real: hypothesis tests, logistic regression, classification |
+| `AnalysisQ3` | 2022 vs. 2023: interrupted time series, difference-in-differences |
+
+### Samples
+- **Working sample (EDA):** 694,253 reviews · 631,986 reviewers · 112,565 products (`parent_asin`); timestamps from 2000-11 to **2023-09-09** (2023 is incomplete); 90.5% verified purchases; only 6.81% of reviewers have more than one review in the sample.
+- **Classified sample:** 35,000 reviews, 5,000 per year from 2017 to 2023.
+- **Fake set:** 16,172 machine-generated (`CG`) reviews from *modern-fake-reviews* (Flowerly, Hugging Face, CC-BY-4.0). The real reference for Q2 is Amazon reviews up to 2022, assumed genuine.
+
+Column dictionary: [`docs/data_dictionary.md`](docs/data_dictionary.md). Files, sources and how to reproduce: [`data/README.md`](data/README.md).
 
 ## Methodological safeguards
 
-- **User-grouped train/test splits** (no reviewer in both sets).
-- **No temporal leakage:** `user_review_count` and the product counts in the processed table use the whole sample; recompute them from earlier reviews before modelling.
-- **Labels are proxies.** A verified-purchase flag, an unverified review or an AI-generated text is not proof of fraud; AI authorship is not the same as fake. Label provenance will be documented per dataset.
-- Report PR-AUC / F1 with bootstrap confidence intervals; inspect 40-50 error cases manually; manually validate 50 LLM extractions.
-
-## Open decisions
-
-1. **Source of the labeled Fake/Real set** (must expose the metadata needed by Q2, e.g. `verified_purchase`, timing).
-2. **Extraction LLM** (API such as Gemini Flash vs. open-weights such as Qwen).
-3. Final split of work between data/extraction and modelling/analysis.
+- **User-grouped cross-validation** (no reviewer in both training and test folds) and a 2023 hold-out period for Q1.
+- **Effect sizes and confidence intervals**, not only p-values; Holm correction for the Q2 tests.
+- **Counts over the whole sample:** `user_review_count` and the product counts use the whole sample and include later reviews, so they are treated as descriptors of exposure, not as information available at posting time.
+- **Labels are proxies.** A verified-purchase flag, an unverified review or an AI-generated text is not proof of fraud; `CG` marks machine authorship, not deceptive intent.
+- **Associations, not causal effects.** The 2022 vs. 2023 comparison is descriptive.
 
 ## Deliverables (course requirements)
 - Technical Report (6–8 pages) — Explain your research question, data sources, methods, results, evaluation, and limitations. It should also contain the link to the public GitHub repository.
@@ -71,4 +77,4 @@ The first plan (a web "Review Analyzer" and text vs. behaviour fusion models) an
 
 ## License and datasets
 
-A code license and a dataset redistribution policy have **not yet been chosen**. Do not upload restricted or copyrighted data. Amazon Reviews 2023: Hou et al. (2024), arXiv:2403.03952.
+A code license has **not yet been chosen**. The Amazon files committed in `data/` contain review text and are included only to reproduce this course project. Amazon Reviews 2023: Hou et al. (2024), arXiv:2403.03952. `modern-fake-reviews`: Flowerly, CC-BY-4.0.
