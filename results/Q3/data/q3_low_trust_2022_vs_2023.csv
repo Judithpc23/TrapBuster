@@ -1,0 +1,9 @@
+Metric,Mean_2022_LowTrust,Mean_2023_LowTrust,Rel_Change_%,MWU_p_value
+product_pos,1.9266,1.9763,+2.6%,3.04e-01
+customer_pos,0.6715,0.6935,+3.3%,6.44e-01
+total_clauses,3.2692,3.3144,+1.4%,2.88e-01
+has_mixed_sentiment,0.0792,0.0779,-1.6%,8.62e-01
+predicted_content_helpfulness,0.2503,0.2543,+1.6%,7.83e-02
+review_word_count,37.6987,36.4706,-3.3%,7.21e-01
+exclamation_count,0.5392,0.5176,-4.0%,3.69e-01
+uppercase_ratio,0.0513,0.0474,-7.7%,7.52e-03

@@ -1,0 +1,7 @@
+test,measure,fake,real,effect,p_holm,verdict,note
+H1a,Positive Product clauses (count),2.378143060872176,1.6348420025519779,0.1915575090848527,1.8437984865750939e-168,supported,effect = Cliff's delta
+H1b,Product-only positive reviews (rate),0.30203407640921714,0.19807851084590558,1.5248200075786282,4.6863478221107215e-85,supported,effect = risk ratio
+H2a,Reviews with a Customer clause (rate),0.3436163026345418,0.5127974179989492,0.6700819672131149,1.2891715293991971e-170,supported,effect = risk ratio
+H2b,Customer share of clauses,0.1504841730845744,0.23048637979198136,-0.18139021150533752,7.285925607375648e-178,supported,effect = Cliff's delta
+H2c,First-person words per 100 words,4.537748909209943,6.190349003187777,-0.20058846664485175,7.285925607375648e-178,supported,effect = Cliff's delta
+H3,Fake-vs-real and low-vs-high-trust effect profiles (Spearman rho),,,0.6363636363636362,0.04791172612997544,proxy only,rho = 0.64; shared direction

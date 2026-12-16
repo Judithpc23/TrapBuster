@@ -1,0 +1,6 @@
+Outcome,DiD_Interaction_Coef,Robust_SE,p_value,Interpretation
+product_pos,0.0528,0.0379,1.63e-01,No differential shift (p >= 0.05)
+customer_pos,0.0212,0.0255,4.07e-01,No differential shift (p >= 0.05)
+total_clauses,0.0935,0.0625,1.35e-01,No differential shift (p >= 0.05)
+predicted_content_helpfulness,0.0078,0.0029,7.22e-03,Disproportionate 2023 increase in Low-Trust
+exclamation_count,-0.0389,0.034,2.52e-01,No differential shift (p >= 0.05)
