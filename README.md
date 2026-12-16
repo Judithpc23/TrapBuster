@@ -26,8 +26,9 @@ Instead of heavy black-box graph models, we score **what each review talks about
 | Amazon Reviews 2023 sample cleaned and profiled (`notebooks/01_amazon_reviews_eda.ipynb`) | Done |
 | Labelled fake set: `modern-fake-reviews`, `CG` half (16,172 reviews) | Done |
 | LLM clause extraction (Qwen2.5-3B-Instruct): 35,000 Amazon reviews and 16,172 fake reviews | Done |
-| Analysis notebooks for Q1, Q2 and Q3 | Ready |
-| Report, AI-use document, slides | In progress |
+| Analysis notebooks for Q1, Q2 and Q3, reproducible from a fresh clone | Done |
+| Results: figures, tables and one report per question ([`results/`](results/)) | Done |
+| Technical report ([`docs/team3_technical_report.md`](docs/team3_technical_report.md)) | Done |
 
 ### Notebooks
 
@@ -47,27 +48,71 @@ Instead of heavy black-box graph models, we score **what each review talks about
 
 Column dictionary: [`docs/data_dictionary.md`](docs/data_dictionary.md). Files, sources and how to reproduce: [`data/README.md`](data/README.md).
 
+## Repository structure
+
+```text
+TrapBuster/
+├── data/                  Input datasets (see data/README.md)
+├── docs/                  Technical report and data dictionary
+├── notebooks/             EDA, LLM extraction, analysis of Q1-Q3, shared plot style
+├── results/               Final outputs
+│   ├── Q1/                  README.md (report) · figures/ (12) · data/ (7 CSV)
+│   ├── Q2/                  README.md (report) · figures/ (16) · data/ (5 CSV)
+│   └── Q3/                  README.md (report) · figures/ (2)  · data/ (6 CSV)
+├── scripts/               Builds the small timing lookup from the raw features file
+└── requirements.txt       Pinned dependencies
+```
+
+**Looking only for the results?** Nothing needs to be run: start at [Q1](results/Q1/README.md), [Q2](results/Q2/README.md) or [Q3](results/Q3/README.md).
+
 ## How to reproduce the results
 
-All inputs for the three analysis notebooks are in `data/`. No GPU, API key or extra download is needed, and a full run takes a few minutes. Tested with Python 3.14.4.
+All inputs for the three analysis notebooks are in the repository. No GPU, API key or extra download is needed. A full run takes about 3 minutes. Tested with Python 3.14.4.
+
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/Judithpc23/TrapBuster.git
 cd TrapBuster
-python -m venv .venv
-source .venv/bin/activate          # Windows: .venv\Scripts\activate
+```
+
+### 2. Create a virtual environment and install the dependencies
+
+macOS / Linux:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-Then open the notebooks in `notebooks/` and choose **Run All**, in this order:
+Windows (PowerShell):
 
-1. `AnalysisQ1.ipynb` (also builds `data/amazon_q1_ready.parquet`, which Q2 and Q3 read)
-2. `AnalysisQ2.ipynb`
-3. `AnalysisQ3.ipynb`
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+```
 
-Figures and tables are written to `data/`. The reference outputs, with a report per research question, are in [`results/`](results/). Random seeds are fixed; small numerical differences are still possible on a different OS, CPU or package version.
+On macOS, LightGBM also needs OpenMP: `brew install libomp`.
 
-**Scope.** This reproduces everything from the LLM-classified data to the results. The upstream notebooks are included to document how that data was made, but they are not one-click reproducible: `01` needs the raw Amazon file, and `02a`/`02b` need a GPU on Colab and some intermediate files that are not in the repository.
+### 3. Run the notebooks, in this order
+
+Open each notebook in VS Code or Jupyter, select the `.venv` kernel and choose **Run All**. Q1 must run first, because it builds a file that Q2 and Q3 read.
+
+| Order | Notebook | Reads | Approx. time | Compare with |
+|:-:|---|---|:-:|---|
+| 1 | `notebooks/AnalysisQ1.ipynb` | `amazon_merged_final.csv`, `amazon_timing_lookup.csv` | 80 s | [`results/Q1/`](results/Q1/) |
+| 2 | `notebooks/AnalysisQ2.ipynb` | Q1 output, `train_fake_classified.csv`, `amazon_timing_lookup.csv` | 40 s | [`results/Q2/`](results/Q2/) |
+| 3 | `notebooks/AnalysisQ3.ipynb` | Q1 output | 20 s | [`results/Q3/`](results/Q3/) |
+
+### 4. Check the output
+
+The notebooks show every figure inline and write their figures and tables to `data/`. They should match the reference files in `results/`. Random seeds are fixed; small numerical differences are still possible on a different OS, CPU or package version.
+
+### Scope
+
+This reproduces everything from the LLM-classified data to the results. The upstream notebooks are included to document how that data was made, but they are not one-click reproducible: `01` needs the raw Amazon file, and `02a`/`02b` need a GPU on Colab and some intermediate files that are not in the repository. `amazon_timing_lookup.csv` was extracted from a 290 MB file with `scripts/make_timing_lookup.py`; you do not need to run that script.
 
 ## Methodological safeguards
 
