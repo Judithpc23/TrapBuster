@@ -37,7 +37,7 @@ The DiD finds a small relative increase in how helpful low-trust text *looks* to
 
 ### How to run it
 
-From the repository root:
+Tested with Python 3.14.4; package versions are pinned in `requirements.txt`. From the repository root:
 
 ```bash
 python -m venv .venv

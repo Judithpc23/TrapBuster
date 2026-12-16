@@ -6,8 +6,8 @@ total_clauses,Content,3.833,3.004,0.1678,1.62e-162
 image_count,Context,0.31,0.123,0.1532,1.50e-126
 has_images,Context,0.165,0.072,0.1524,1.71e-125
 title_word_count,Context,4.455,3.671,0.126,4.88e-95
-days_since_first_asin_review,Context,226.372,304.381,-0.1143,6.36e-82
 days_until_cutoff,Context,1450.404,1300.345,0.1111,4.65e-78
+days_since_first_asin_review,Context,399.557,492.98,-0.1044,3.20e-66
 exclamation_count,Context,0.701,0.452,0.0827,5.54e-40
 total_pos_clauses,Content,2.721,2.174,0.0792,1.93e-35
 uppercase_ratio,Context,0.046,0.053,-0.0687,2.60e-31

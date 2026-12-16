@@ -8,8 +8,8 @@ Source notebook: [AnalysisQ1.ipynb](../../notebooks/AnalysisQ1.ipynb)
 
 | Evidence | Context only | Content only | Both |
 |---|---:|---:|---:|
-| ROC-AUC (5-fold CV, 2017–2022) | 0.720 | 0.649 | 0.717 |
-| PR-AUC (5-fold CV, 2017–2022) | 0.487 | 0.386 | 0.482 |
+| ROC-AUC (5-fold CV, 2017–2022) | 0.724 | 0.649 | 0.721 |
+| PR-AUC (5-fold CV, 2017–2022) | 0.497 | 0.386 | 0.493 |
 | OLS R² (with year fixed effects) | 0.128 | 0.055 | 0.131 |
 
 Adding content to context raises R² by only 0.003, while adding context to content raises it by 0.075. Review length, timing and exposure, photos and verified purchase are the main signals.
@@ -19,7 +19,7 @@ Adding content to context raises R² by only 0.003, while adding context to cont
 ### Input data
 
 - `data/amazon_merged_final.csv`: 35,000 reviews (5,000 per year, 2017–2023) with the 8 LLM theme counts.
-- `data/amazon_reviews_eda_features.csv`: the full processed sample, used to find each product's first review. It is not tracked in git; see `data/README.md`.
+- `data/amazon_timing_lookup.csv`: each sampled product's first review date and the data cutoff, extracted from the full processed sample (see `data/README.md`).
 
 ### Steps
 
@@ -35,7 +35,7 @@ Adding content to context raises R² by only 0.003, while adding context to cont
 
 ### How to run it
 
-From the repository root:
+Tested with Python 3.14.4; package versions are pinned in `requirements.txt`. From the repository root:
 
 ```bash
 python -m venv .venv
@@ -75,7 +75,7 @@ Open the notebook from the `notebooks/` folder (paths are relative to it) and ch
 
 **What this chart shows.** Predictive performance of the same LightGBM model trained on three feature sets: context only, LLM content only, and both. Each point is the mean over 5 cross-validation folds, with ± 1 SD. Higher is better. The y-axis does not start at zero.
 
-**What it means.** Content alone has some signal (ROC-AUC 0.649) but is clearly weaker than context alone (0.720). Combining both (0.717) is no better than context alone, so the LLM themes add essentially no predictive value once context is known.
+**What it means.** Content alone has some signal (ROC-AUC 0.649) but is clearly weaker than context alone (0.724). Combining both (0.721) is no better than context alone, so the LLM themes add essentially no predictive value once context is known.
 
 ---
 
@@ -85,7 +85,7 @@ Open the notebook from the `notebooks/` folder (paths are relative to it) and ch
 
 **What this chart shows.** The percentage of reviews that received at least one helpful vote, split by how long after the product's first review they were posted and by whether they include a photo.
 
-**What it means.** Two patterns add up. Reviews with photos get a vote roughly 1.7–1.9 times as often as reviews without, in every time window, and earlier reviews do better than later ones. An early review with a photo (50.3%) is about 2.8 times as likely to get a vote as a late review without one (18.1%). This is descriptive and does not show that adding a photo *causes* votes.
+**What it means.** Two patterns add up. Reviews with photos get a vote roughly 1.6–2.0 times as often as reviews without, in every time window, and earlier reviews do better than later ones. An early review with a photo (49.8%) is about 2.5 times as likely to get a vote as a late review without one (19.9%). This is descriptive and does not show that adding a photo *causes* votes.
 
 ---
 
@@ -115,7 +115,7 @@ Open the notebook from the `notebooks/` folder (paths are relative to it) and ch
 
 **What this chart shows.** Each feature's share of total SHAP importance, for a model of 2017–2022 (blue) and a separate model of 2023 (orange), for the 12 most important baseline features.
 
-**What it means.** In 2023, review length (23.7% → 15.3%) and time since the product's first review (17.0% → 9.5%) matter relatively less, while the product's review count (13.5% → 19.7%) and verified purchase matter more. The shift coincides with the post-ChatGPT period, but it cannot be attributed to ChatGPT: the 2023 model uses far fewer reviews, and 2023 reviews have had less time to collect votes.
+**What it means.** In 2023, review length (22.6% → 15.5%) and time since the product's first review (16.3% → 9.1%) matter relatively less, while the product's review count (13.7% → 19.1%) and verified purchase matter more. The shift coincides with the post-ChatGPT period, but it cannot be attributed to ChatGPT: the 2023 model uses far fewer reviews, and 2023 reviews have had less time to collect votes.
 
 ---
 
@@ -135,7 +135,7 @@ Open the notebook from the `notebooks/` folder (paths are relative to it) and ch
 
 **What this chart shows.** The model's total SHAP importance divided into three blocks: LLM content, exposure and review age (how long and how visibly the review has been online), and all other context (trust, writing style, rating).
 
-**What it means.** LLM content accounts for about 11% of importance. A large part of what is usually called "context" (41.8% of the total) is simply exposure and age, so "context beats content" should not be read as "trust signals beat content".
+**What it means.** LLM content accounts for about 11% of importance. A large part of what is usually called "context" (44.1% of the total) is simply exposure and age, so "context beats content" should not be read as "trust signals beat content".
 
 ---
 
@@ -145,7 +145,7 @@ Open the notebook from the `notebooks/` folder (paths are relative to it) and ch
 
 **What this chart shows.** ROC-AUC (how well the model ranks reviews with a vote above reviews without; 0.5 = random) for each feature set. Small dots are the five cross-validation folds, diamonds are the mean ± SD, and the star is the combined model trained on 2017–2022 and tested on 2023.
 
-**What it means.** Context only and Combined perform the same within fold-to-fold variation, and Content only is clearly lower. On 2023 data the combined model reaches 0.705, close to its cross-validated 0.717, so its ability to *rank* reviews holds up over time.
+**What it means.** Context only and Combined perform the same within fold-to-fold variation, and Content only is clearly lower. On 2023 data the combined model reaches 0.703, close to its cross-validated 0.721, so its ability to *rank* reviews holds up over time.
 
 ---
 
@@ -155,7 +155,7 @@ Open the notebook from the `notebooks/` folder (paths are relative to it) and ch
 
 **What this chart shows.** PR-AUC (how well the model finds the minority of reviews that got a helpful vote) for the same feature sets, plus the 2023 temporal holdout.
 
-**What it means.** The ordering matches ROC-AUC: context ≈ combined > content. The 2023 value (0.324) is much lower than in cross-validation (0.482), but PR-AUC depends on how common the positive class is, and that fell from 25.6% of reviews to 16.8% in 2023. The drop should therefore not be read on its own as the model breaking down.
+**What it means.** The ordering matches ROC-AUC: context ≈ combined > content. The 2023 value (0.319) is much lower than in cross-validation (0.493), but PR-AUC depends on how common the positive class is, and that fell from 25.6% of reviews to 16.8% in 2023. The drop should therefore not be read on its own as the model breaking down.
 
 ---
 

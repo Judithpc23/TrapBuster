@@ -23,7 +23,7 @@ A classifier using content features separates the two sources with ROC-AUC 0.80.
 
 - `data/train_fake_classified.csv`: 16,172 computer-generated reviews with the 8 LLM theme counts.
 - `data/amazon_q1_ready.parquet`: the real reference sample. **Run the Q1 notebook first** to create it.
-- `data/amazon_reviews_eda_features.csv`: used only for the posting-burst analysis. Not tracked in git; see `data/README.md`.
+- `data/amazon_timing_lookup.csv`: all reviews by the sampled reviewers, used only for the posting-burst analysis (see `data/README.md`).
 
 ### Steps
 
@@ -40,7 +40,7 @@ A classifier using content features separates the two sources with ROC-AUC 0.80.
 
 ### How to run it
 
-From the repository root:
+Tested with Python 3.14.4; package versions are pinned in `requirements.txt`. From the repository root:
 
 ```bash
 python -m venv .venv

@@ -47,6 +47,28 @@ Instead of heavy black-box graph models, we score **what each review talks about
 
 Column dictionary: [`docs/data_dictionary.md`](docs/data_dictionary.md). Files, sources and how to reproduce: [`data/README.md`](data/README.md).
 
+## How to reproduce the results
+
+All inputs for the three analysis notebooks are in `data/`. No GPU, API key or extra download is needed, and a full run takes a few minutes. Tested with Python 3.14.4.
+
+```bash
+git clone https://github.com/Judithpc23/TrapBuster.git
+cd TrapBuster
+python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+Then open the notebooks in `notebooks/` and choose **Run All**, in this order:
+
+1. `AnalysisQ1.ipynb` (also builds `data/amazon_q1_ready.parquet`, which Q2 and Q3 read)
+2. `AnalysisQ2.ipynb`
+3. `AnalysisQ3.ipynb`
+
+Figures and tables are written to `data/`. The reference outputs, with a report per research question, are in [`results/`](results/). Random seeds are fixed; small numerical differences are still possible on a different OS, CPU or package version.
+
+**Scope.** This reproduces everything from the LLM-classified data to the results. The upstream notebooks are included to document how that data was made, but they are not one-click reproducible: `01` needs the raw Amazon file, and `02a`/`02b` need a GPU on Colab and some intermediate files that are not in the repository.
+
 ## Methodological safeguards
 
 - **User-grouped cross-validation** (no reviewer in both training and test folds) and a 2023 hold-out period for Q1.

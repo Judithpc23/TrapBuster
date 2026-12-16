@@ -10,6 +10,8 @@ Small derived files used by the notebooks are committed in this folder. The raw 
 | `train_fake.csv` | 16,172 | The `CG` (machine-generated) half of the training split of *modern-fake-reviews*, before classification. Columns: `category, rating, label, text_`. | Downloaded from Hugging Face (see Sources) | `02b` (input to the LLM) |
 | `train_fake_classified.csv` | 16,172 | Machine-generated reviews (label `CG`) with the 8 LLM theme counts. Columns: `row_id, category, rating, label, text_`, `product_pos, product_neg, customer_pos, customer_neg, purchase_pos, purchase_neg, seller_pos, seller_neg`. | `02b` | `AnalysisQ2` (fake side) |
 | `amazon_q1_ready.parquet` | 35,000 | Final analysis table for the Amazon sample: original and derived review fields, the 8 theme counts, plus `total_clauses`, `clause_density_per_100w`, the four `*_share` columns, `total_pos_clauses`, `total_neg_clauses`, `has_mixed_sentiment`, `days_since_first_asin_review`, `days_until_cutoff`. | `AnalysisQ1` (data-preparation cell) | `AnalysisQ1`, `AnalysisQ2`, `AnalysisQ3` |
+| `amazon_merged_final.csv` | 35,000 | The Amazon sample merged with the 8 LLM theme counts. | `02a` | `AnalysisQ1` (input) |
+| `amazon_timing_lookup.csv` | 60,025 | `parent_asin`, `user_id`, `timestamp` for the rows of the full feature table that the analysis needs: the first review of each sampled product, the last review overall (data cutoff) and all reviews by the sampled reviewers. | `scripts/make_timing_lookup.py` | `AnalysisQ1` (product timing), `AnalysisQ2` (posting bursts) |
 
 Column meanings for the Amazon fields: [`../docs/data_dictionary.md`](../docs/data_dictionary.md).
 
@@ -18,7 +20,7 @@ Column meanings for the Amazon fields: [`../docs/data_dictionary.md`](../docs/da
 | File | Size | Why / how to get it |
 |---|---|---|
 | `Amazon_reviews_2023.csv` (zip) | ~233 MB | Raw working sample (701,528 rows), from the Amazon Reviews 2023 release (see Sources). |
-| `amazon_reviews_eda_features.csv` | ~290 MB | Not uploaded because of its size. Generate it by running `01_amazon_reviews_eda.ipynb` on the original dataset: it yields 694,253 rows x 34 columns after removing 7,275 exact duplicates. Needed by `02a` (product-level features) and by the posting-burst proxy in `AnalysisQ2`. |
+| `amazon_reviews_eda_features.csv` | ~290 MB | Not uploaded because of its size. Generate it by running `01_amazon_reviews_eda.ipynb` on the original dataset: it yields 694,253 rows x 34 columns after removing 7,275 exact duplicates. Needed by `02a` (product-level features) and to rebuild `amazon_timing_lookup.csv`. **Not needed to run `AnalysisQ1`, `AnalysisQ2` or `AnalysisQ3`.** |
 
 ## Sources
 
@@ -43,10 +45,12 @@ Classification of each Amazon part took about 3 hours on a Colab T4 GPU, so the 
 
 ## Reproduce
 
-1. Get the raw Amazon sample (`Amazon_reviews_2023.csv`, same source as below). All other inputs are in this folder, except the feature table, which step 2 generates.
+To reproduce the results of Q1, Q2 and Q3, only step 4 is needed. Steps 1 to 3 document how the committed inputs were made.
+
+1. Get the raw Amazon sample (`Amazon_reviews_2023.csv`, same source as below).
 2. `01_amazon_reviews_eda.ipynb`: set the input path in the upload cell; it writes `amazon_reviews_eda_features.csv` and the summary tables.
 3. `02a` and `02b` (Colab with a T4 GPU): classify the 3 parts and the fake file. Set `INPUT_CSV`, `CHECKPOINT_CSV` and `FINAL_OUTPUT_CSV` for each part.
-4. `AnalysisQ1`, `AnalysisQ2`, `AnalysisQ3`: Colab reads the files from Google Drive (`out_dir` or `BASE_DIR` at the top of each notebook). Outside Colab, copy the files of this folder to one directory and set `Q2_BASE_DIR` for `AnalysisQ2`; in `AnalysisQ1` and `AnalysisQ3` edit `out_dir`.
+4. Run `AnalysisQ1`, then `AnalysisQ2` and `AnalysisQ3`, from the `notebooks/` folder. They read from and write to `../data` with no configuration; see the main [README](../README.md#how-to-reproduce-the-results).
 
 ## Cautions
 
