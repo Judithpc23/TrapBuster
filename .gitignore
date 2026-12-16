@@ -1,4 +1,5 @@
 # Raw / processed data are stored outside the repo (see data/README.md)
+.amazon_reviews_eda_features.csv
 .ipynb_checkpoints/
 __pycache__/
 .env
